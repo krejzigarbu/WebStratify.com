@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+/*
+ * Dizajn tokeni WebStratify — jedino mesto za boje, fontove i razmake.
+ * Tokeni iz @theme postaju Tailwind klase, npr. bg-olive, text-accent,
+ * font-display, py-section, px-gutter, max-w-content, text-naslov-1,
+ * shadow-meka, shadow-meka-tamna-lg, shadow-sjaj-akcenta, rounded-pilula, ease-izlaz,
+ * animate-svetlo-dugmeta, animate-pulsiranje-strelice, animate-iscrtavanje-kvacice.
+ * Tokeni iz @theme static nemaju svoj imenski prostor: koriste se kao
+ * duration-(--trajanje-kratko) ili kroz klase tackasta-mreza i rez-dole (@utility).
+ */
+@theme {
+  /* Boje brenda */
+  --color-olive: #343f24; /* tamna maslinastozelena */
+  --color-olive-deep: #202619; /* duboka maslinasta */
+  --color-accent: #ff653c; /* narandžasta: glavno dugme, detalji, akcenti */
+  --color-cream: #faf7ef; /* krem */
+  --color-error: #a8321a; /* greške u formi: kontrast 6,2:1 na kremu (narandžasta ima samo 2,7:1) */
+
+  /* Razmaci i širine */
+  --spacing-gutter: clamp(1.25rem, 5vw, 3rem); /* bočni odmak sadržaja */
+  --spacing-section: clamp(4rem, 10vw, 8rem); /* vertikalni ritam sekcija */
+  --container-content: 72rem; /* najveća širina sadržaja */
+  /* Zaglavlje: jedan red (logo i meni, ispod md logo i dugme menija). */
+  --spacing-zaglavlje: 4rem;
+
+  /*
+   * Fluidni naslovi (Space Grotesk): krupni i zbijeni. text-naslov-1 je h1
+   * (do 7,5 rem), text-naslov-2 je h2 sekcije (do 4 rem). Donja granica je
+   * izabrana tako da najduža reč stane i na 320 px.
+   */
+  --text-naslov-1: clamp(2.75rem, 1.6rem + 5.6vw, 7.5rem);
+  --text-naslov-1--line-height: 0.98;
+  --text-naslov-1--letter-spacing: -0.04em;
+  --text-naslov-2: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  --text-naslov-2--line-height: 1.05;
+  --text-naslov-2--letter-spacing: -0.03em;
+
+  /* Tekst (DM Sans): veći prored od podrazumevanog. */
+  --text-sm--line-height: 1.6;
+  --text-base--line-height: 1.7;
+  --text-lg--line-height: 1.7;
+
+  /*
+   * Meke senke, tonirane bojom olive-deep (ne crnom), tri jačine:
+   * shadow-meka-sm (dugme, mali elementi), shadow-meka (kartica),
+   * shadow-meka-lg (kartica na hover-u). Vide se samo na svetloj podlozi;
+   * izuzetak za tamnu podlogu je crna shadow-meka-tamna-lg ispod.
+   */
+  --shadow-meka-sm: 0 1px 2px color-mix(in oklab, var(--color-olive-deep) 6%, transparent), 0 4px 12px -2px color-mix(in oklab, var(--color-olive-deep) 8%, transparent);
+  --shadow-meka: 0 2px 4px color-mix(in oklab, var(--color-olive-deep) 4%, transparent), 0 12px 32px -8px color-mix(in oklab, var(--color-olive-deep) 14%, transparent);
+  --shadow-meka-lg: 0 4px 8px color-mix(in oklab, var(--color-olive-deep) 5%, transparent), 0 28px 64px -16px color-mix(in oklab, var(--color-olive-deep) 24%, transparent);
+  /*
+   * Dublja senka kartice na tamnoj podlozi (shadow-meka-tamna-lg: kartica koraka
+   * na hover-u i krem kartica kontakt forme): senka boje olive-deep se na
+   * olive-deep ne vidi, pa je ova crna.
+   */
+  --shadow-meka-tamna-lg: 0 4px 8px color-mix(in oklab, black 25%, transparent), 0 28px 64px -16px color-mix(in oklab, black 60%, transparent);
+
+  /* Zaobljenje dugmeta-pilule: rounded-pilula. */
+  --radius-pilula: 9999px;
+
+  /*
+   * Kartica na tamnoj pozadini: blago svetlija površina (bg-povrsina-tamna)
+   * i tanak svetli okvir (border-okvir-tamni). Obe su izvedene iz krem boje.
+   * Površina je neprovidna (krem umešan u olive-deep), da tačkasta mreža
+   * sekcije ne prosijava kroz karticu; cream/80 na njoj ima 8,5:1.
+   */
+  --color-povrsina-tamna: color-mix(in oklab, var(--color-cream) 6%, var(--color-olive-deep));
+  --color-okvir-tamni: color-mix(in oklab, var(--color-cream) 14%, transparent);
+
+  /*
+   * Animacije: zajedničke krive (ease-izlaz, ease-ulaz-izlaz). Trajanja su
+   * ispod (--trajanje-*), kao klase duration-(--trajanje-kratko) i sl.
+   */
+  --ease-izlaz: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ulaz-izlaz: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /*
+   * Narandžasti odsjaj glavnog dugmeta na hover-u (shadow-sjaj-akcenta): šira i
+   * mekša senka koja se vidi i na tamnoj podlozi, gde se olive-deep senka gubi.
+   */
+  --shadow-sjaj-akcenta: 0 2px 4px color-mix(in oklab, var(--color-olive-deep) 6%, transparent), 0 12px 32px -8px color-mix(in oklab, var(--color-accent) 55%, transparent);
+
+  /*
+   * Svetlo preko glavnog dugmeta (components/dugme.tsx): traka (::before) pređe
+   * jednom sleva nadesno. Animira se svojstvo translate, a ne transform, da
+   * ostane nagib trake (-skew-x-20, koji ide kroz transform). Bez "from":
+   * kreće od položaja trake iz klase (-150 %), pa se te vrednosti ne dupliraju.
+   * Srednje trajanje (ne dugo), da se prelaz retko prekine izlaskom pokazivača.
+   */
+  --animate-svetlo-dugmeta: svetlo-dugmeta var(--trajanje-srednje) var(--ease-ulaz-izlaz);
+
+  @keyframes svetlo-dugmeta {
+    to {
+      translate: 300% 0;
+    }
+  }
+
+  /*
+   * Strelica ↓ u donjoj traci prvog ekrana (components/PrviEkran.tsx) blago
+   * pulsira nadole: pomak od 3 px i nazad, sporo. Samo iza motion-safe.
+   * 1,8 s je namerno van skale --trajanje-*: to je ritam petlje (jedan ciklus),
+   * a ne trajanje prelaza, i sa --trajanje-dugo bi pulsiranje delovalo nervozno.
+   */
+  --animate-pulsiranje-strelice: pulsiranje-strelice 1.8s var(--ease-ulaz-izlaz) infinite;
+
+  @keyframes pulsiranje-strelice {
+    50% {
+      translate: 0 3px;
+    }
+  }
+
+  /*
+   * Kvačica uz potvrdu da je Upit poslat (components/KontaktForma.tsx): potez se
+   * iscrta jednom. Putanja ima pathLength="1", pa je dužina poteza uvek 1.
+   * Bez "to": krajnje stanje je ono iz klase (potez ceo). Koristi se iza
+   * motion-safe, pa je uz smanjeno kretanje kvačica odmah cela.
+   */
+  --animate-iscrtavanje-kvacice: iscrtavanje-kvacice var(--trajanje-srednje) var(--ease-izlaz) both;
+
+  @keyframes iscrtavanje-kvacice {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+}
+
+/*
+ * Tokeni bez Tailwind imenskog prostora: uvek kao CSS promenljive na :root
+ * (static), da ih koriste i klase ispod i klijentske komponente.
+ */
+@theme static {
+  /* Trajanja animacija: kratko (hover), srednje (reveal), dugo (svetlosni prelaz). */
+  --trajanje-kratko: 200ms;
+  --trajanje-srednje: 600ms;
+  --trajanje-dugo: 1200ms;
+  /*
+   * Razmak u nizu pojave po učitavanju (reči slogana, uvod, dugmad u prvom ekranu).
+   * Kraći od razmaka pojave sekcija (120 ms, PojavaSekcije.tsx): ovde ima više
+   * elemenata, a ceo niz treba da se završi brzo, jer je to prvo što Klijent čita.
+   */
+  --razmak-pojave-ucitavanja: 90ms;
+
+  /* Tačkasta mreža na tamnim sekcijama: boja tačke i razmak mreže. */
+  --mreza-tacka: color-mix(in oklab, var(--color-cream) 10%, transparent);
+  --mreza-razmak: 1.5rem;
+
+  /*
+   * Dijagonalni rez donje ivice sekcije: koliko je desna strana viša od leve.
+   * Blag ugao, kao kod slojeva iz brenda.
+   */
+  --rez-dijagonale: clamp(2rem, 6vw, 5.5rem);
+}
+
+/* Tačkasta mreža (dekorativna pozadina tamne sekcije). */
+@utility tackasta-mreza {
+  background-image: radial-gradient(var(--mreza-tacka) 1px, transparent 1.5px);
+  background-size: var(--mreza-razmak) var(--mreza-razmak);
+}
+
+/* Dijagonalni rez donje ivice sekcije (ugao iz --rez-dijagonale). */
+@utility rez-dole {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rez-dijagonale)), 0 100%);
+}
+
+/*
+ * Pojava sekcije (components/PojavaSekcije.tsx): oznaka, naslov i uvod
+ * (data-pojava) čekaju skriveni dok sekcija ne uđe u ekran, pa ih Motion
+ * pojavljuje jedan za drugim. Skriveno stanje važi samo kad JS radi
+ * (html[data-js], components/JsOznaka.tsx) i bez smanjenog kretanja; tada je
+ * sadržaj odmah vidljiv. Samo opacity i transform: raspored se ne menja.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Isto važi za stagger grupu (PojavaGrupe): omotač data-pojava-grupe, članovi data-pojava-clan. */
+  html[data-js] [data-pojava-sekcije]:not([data-pojava-sekcije="gotovo"]) [data-pojava],
+  html[data-js] [data-pojava-grupe]:not([data-pojava-grupe="gotovo"]) [data-pojava-clan] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  /*
+   * Tok Čestih pitanja (PojavaPitanja): pitanje izranja odozdo, linija raste od
+   * vrha (scaleY), odgovor se spušta odozgo, sa linije na svoje mesto.
+   */
+  html[data-js] [data-pojava-pitanja]:not([data-pojava-pitanja="gotovo"]) [data-tok="pitanje"] {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  html[data-js] [data-pojava-pitanja]:not([data-pojava-pitanja="gotovo"]) [data-tok="linija"] {
+    transform: scaleY(0);
+  }
+  html[data-js] [data-pojava-pitanja]:not([data-pojava-pitanja="gotovo"]) [data-tok="odgovor"] {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+
+  /*
+   * Rezerva za spor ili pokvaren klijentski JS: ako PojavaSekcije (ili PojavaGrupe) ne postavi
+   * data-pojava-aktivna na <html> za 3 s, sadržaj se ipak pojavi (CSS animacija).
+   * Kad JS stigne, rezerva prestaje da važi i pojavu vodi Motion.
+   */
+  html[data-js]:not([data-pojava-aktivna]) [data-pojava-sekcije] [data-pojava],
+  html[data-js]:not([data-pojava-aktivna]) [data-pojava-grupe] [data-pojava-clan],
+  html[data-js]:not([data-pojava-aktivna]) [data-pojava-pitanja] [data-tok] {
+    animation: pojava-rezerva var(--trajanje-srednje) var(--ease-izlaz) 3s forwards;
+  }
+
+  /* Romb u oznaci se blago okrene (CSS prelaz) kad pojava krene. */
+  html[data-js] [data-pojava-sekcije] .romb-okret {
+    transition: rotate var(--trajanje-srednje) var(--ease-izlaz);
+  }
+  html[data-js] [data-pojava-sekcije="ceka"] .romb-okret {
+    rotate: -45deg;
+  }
+}
+
+/*
+ * Vremenska linija Načina rada (components/VremenskaLinija.tsx): narandžasta
+ * ispuna čeka praznu (scaleX / scaleY 0) dok je Motion ne veže za skrol, pa
+ * se ni pre hidracije ne vidi cela linija koja bi zatim skočila. Samo uz
+ * html[data-js] i bez smanjenog kretanja; inače je linija cela.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] [data-ispuna-linije="vodoravna"] {
+    transform: scaleX(0);
+  }
+  html[data-js] [data-ispuna-linije="uspravna"] {
+    transform: scaleY(0);
+  }
+}
+
+/*
+ * Pojava po učitavanju u prvom ekranu (components/PrviEkran.tsx): reči slogana,
+ * pa uvod i dugmad, jedno za drugim (--i je redni broj u nizu). Čist CSS: kreće
+ * od prvog iscrtavanja i ne čeka klijentski JS. html[data-js] postavlja inline
+ * skripta u <head> pre iscrtavanja, pa bez JS-a sve je odmah vidljivo, bez
+ * treptaja. fill "both": pre svog reda element čeka skriven. Samo opacity i
+ * transform: raspored se ne menja. Pomak je u em, da prati veličinu teksta.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] .pojava-ucitavanja {
+    animation: pojava-ucitavanja var(--trajanje-srednje) var(--ease-izlaz) both;
+    animation-delay: calc(var(--i, 0) * var(--razmak-pojave-ucitavanja));
+  }
+}
+
+@keyframes pojava-ucitavanja {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+@keyframes pojava-rezerva {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Fontovi (učitavaju se lokalno preko next/font/local).
+ * "inline" da se var(--font-…) razreši tamo gde se klasa koristi, a ne na :root
+ * (preporuka iz Next.js dokumentacije za next/font + Tailwind v4).
+ */
+@theme inline {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+@layer base {
+  /*
+   * Zaglavlje je fiksirano za vrh, pa skok na sidro ostavlja mesta za njega
+   * i naslov sekcije ostaje vidljiv. Components/Zaglavlje.tsx koristi isti token.
+   */
+  html {
+    scroll-padding-top: var(--spacing-zaglavlje);
+  }
+
+  /*
+   * Klik na stavku menija (sidro) glatko skroluje do sekcije. Samo bez
+   * smanjenog kretanja; Next.js ga gasi pri navigaciji ruterom
+   * (data-scroll-behavior="smooth" na <html>, root layouti).
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-olive-deep);
+    font-family: var(--font-sans);
+    line-height: var(--text-base--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    /* Ujednačeni redovi krupnih naslova, bez jedne reči u poslednjem redu. */
+    text-wrap: balance;
+  }
+
+  /*
+   * Smanjeno kretanje: bez prelaza, animacija i glatkog skrolovanja, i za
+   * buduće klase (transition-*, animate-*, scroll-smooth).
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
