@@ -203,6 +203,11 @@ export const en = {
       contact: "Contact",
     },
   },
+  podnozje: {
+    naslovNavigacije: "On this page",
+    jezik: "Language",
+    prava: "All rights reserved.",
+  },
   naVrh: "Back to top",
   nePostoji: {
     poruka: "This page does not exist.",
