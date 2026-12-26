@@ -203,6 +203,11 @@ export const sr = {
       contact: "Kontakt",
     },
   },
+  podnozje: {
+    naslovNavigacije: "Na sajtu",
+    jezik: "Jezik",
+    prava: "Sva prava zadržana.",
+  },
   naVrh: "Nazad na vrh",
   nePostoji: {
     poruka: "Ova stranica ne postoji.",

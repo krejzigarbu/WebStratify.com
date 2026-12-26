@@ -93,7 +93,7 @@ export function Stranica({ sadrzaj }: { sadrzaj: Sadrzaj }) {
         })}
       </main>
 
-      <Podnozje />
+      <Podnozje sadrzaj={sadrzaj} />
       <NaVrh oznaka={sadrzaj.naVrh} />
     </>
   );

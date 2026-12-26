@@ -191,6 +191,18 @@ export type Sadrzaj = {
     /** Kratki tekst stavke menija (isti kao oznaka sekcije). */
     meni: Record<KljucMenija, string>;
   };
+  /**
+   * Podnožje (components/Podnozje.tsx). Nazivi kolona Usluge i Kontakt su oznake tih sekcija;
+   * ime, domen i email dolaze iz content/firma.
+   */
+  podnozje: {
+    /** Naslov kolone sa linkovima na sekcije i naziv te navigacije za čitače ekrana. */
+    naslovNavigacije: string;
+    /** Naziv reda sa SR/EN prekidačem. */
+    jezik: string;
+    /** Tekst posle „© godina ime”. */
+    prava: string;
+  };
   /** Naziv dugmeta za povratak na vrh stranice (components/NaVrh.tsx; aria-label i title). */
   naVrh: string;
   /** Tekst globalne 404 stranice (app/global-not-found.tsx). */

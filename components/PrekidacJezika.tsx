@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type MouseEvent } from "react";
 import type { DrugaVerzija } from "@/content/jezici";
+import { okvirFokusa } from "./fokus";
 
 function pratiHash(obavesti: () => void) {
   window.addEventListener("hashchange", obavesti);
@@ -27,17 +28,16 @@ function adresa({ putanja, sidra }: DrugaVerzija, hash: string, search = "") {
 // svaki jezik ima svoj root layout (ADR 0002). Bez JS-a (i na serveru) vodi na vrh
 // druge verzije; posle hidratacije prati hash i vodi na istu sekciju na drugom jeziku.
 // Hash sa loga ("#top") nije sekcija, pa vodi na vrh.
-// Prikaz „SR / EN”: trenutni jezik je istaknut i nije link; čitač ekrana čuje samo link
-// (trenutni jezik i kosa crta su ukras, jezik stranice nosi <html lang>).
+// Prikaz: pilula sa dva polja, uvek redom SR pa EN. Trenutni jezik je popunjen kremom i nije
+// link; čitač ekrana čuje samo link (jezik stranice nosi <html lang>).
+// Polja su visoka 36 px, a površina linka za dodir je 48 px (sloj ::after).
 export function PrekidacJezika({
   verzija,
   trenutni,
-  className,
 }: {
   verzija: DrugaVerzija;
   /** Vidljiva oznaka jezika ove stranice, npr. "SR". */
   trenutni: string;
-  className: string;
 }) {
   const hash = useSyncExternalStore(pratiHash, () => window.location.hash, () => "");
 
@@ -47,13 +47,15 @@ export function PrekidacJezika({
     e.currentTarget.href = adresa(verzija, window.location.hash, window.location.search);
   }
 
+  const polje = "flex h-9 min-w-10 items-center justify-center rounded-pilula px-2.5 text-sm font-bold";
+
   return (
-    <span className="flex items-center gap-1.5">
-      <span aria-hidden="true" className="font-bold text-cream">
+    <span className="inline-flex shrink-0 rounded-pilula border border-cream/40 p-0.5">
+      <span
+        aria-hidden="true"
+        className={`${polje} bg-cream text-olive-deep ${verzija.jezik === "sr" ? "order-last" : ""}`}
+      >
         {trenutni}
-      </span>
-      <span aria-hidden="true" className="text-cream/50">
-        /
       </span>
       <a
         href={adresa(verzija, hash)}
@@ -61,7 +63,7 @@ export function PrekidacJezika({
         lang={verzija.jezik}
         hrefLang={verzija.jezik}
         aria-label={`${verzija.naziv} (${verzija.oznaka})`}
-        className={className}
+        className={`${okvirFokusa} ${polje} relative text-cream transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 hover:text-accent`}
       >
         {verzija.oznaka}
       </a>

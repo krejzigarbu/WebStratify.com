@@ -11,8 +11,6 @@ import { ZaglavljeSkrol } from "./ZaglavljeSkrol";
 
 // Izgled stavke menija: obična debljina, svetao krem; prelaz na narandžastu na hover-u.
 const stavkaMenija = `${fokus} block py-3 text-cream/85 transition-colors hover:text-accent md:py-0`;
-// Link na drugi jezik u prekidaču „SR / EN”: prigušen, jer je istaknut trenutni jezik.
-const stavkaJezika = `${fokus} block py-3 text-cream/60 transition-colors hover:text-accent md:py-0`;
 // Aktivna sekcija (aria-current iz AktivnaSekcija): ispod md narandžast tekst u panelu,
 // od md pun krem, uz narandžastu crtu ispod stavke (hover i tada narandžast, kao kod ostalih).
 const stavkaSekcije = `${stavkaMenija} aria-[current=location]:text-accent md:aria-[current=location]:text-cream md:aria-[current=location]:hover:text-accent`;
@@ -38,8 +36,8 @@ const izgledZaglavlja = [
 // ostane čitljiv i preko krem sekcija (95 % olive-deep i preko krema daje tamnu podlogu).
 // Bez JS-a pozadina je uvek tu. Prelaz je kratak; uz smanjeno kretanje ga gasi globals.css.
 // Ispod md meni je iza dugmeta (MobilniMeni); od md je u redu sa logom.
-// Meni ima svih pet sekcija; poslednja stavka je prekidač „SR / EN” (PrekidacJezika),
-// pa je i u zaglavlju i u mobilnom meniju.
+// Meni ima svih pet sekcija. Prekidač SR/EN (PrekidacJezika) je van menija, uvek vidljiv:
+// od md skroz desno, a ispod md levo od dugmeta menija (strani klijenti ga vide odmah, i bez JS-a).
 // Aktivna sekcija (AktivnaSekcija) se prati posmatranjem sekcija u ekranu: aktivna stavka
 // dobija aria-current, a od md ispod nje klizi narandžasta crta.
 // Klijentski delovi su samo ZaglavljeSkrol, MobilniMeni, AktivnaSekcija i PrekidacJezika.
@@ -57,30 +55,27 @@ export function Zaglavlje({ sadrzaj }: { sadrzaj: Sadrzaj }) {
           <Image src={logo} alt={firma.ime} loading="eager" className="h-8 w-auto" />
         </a>
 
-        <MobilniMeni oznakaMenija={zaglavlje.oznakaMenija} dugmeMenija={zaglavlje.dugmeMenija}>
-          <AktivnaSekcija idSekcija={kljuceviSekcija.map((kljuc) => sekcije[kljuc].id)}>
-            <ul className="flex flex-col md:flex-row md:items-center md:gap-x-5 lg:gap-x-10">
-              {kljuceviMenija.map((kljuc) => (
-                <li key={kljuc}>
-                  <a
-                    href={`#${sekcije[kljuc].id}`}
-                    className={stavkaSekcije}
-                  >
-                    {zaglavlje.meni[kljuc]}
-                  </a>
-                </li>
-              ))}
-              {/* Ispod md odvojen crtom od sekcija; od md samo većim razmakom, gurnut udesno. */}
-              <li className="mt-2 border-t border-cream/10 pt-2 md:mt-0 md:ml-4 md:border-t-0 md:pt-0 lg:ml-16">
-                <PrekidacJezika
-                  verzija={drugaVerzija(jezik)}
-                  trenutni={sadrzaj.nazivJezika.oznaka}
-                  className={stavkaJezika}
-                />
-              </li>
-            </ul>
-          </AktivnaSekcija>
-        </MobilniMeni>
+        <div className="flex items-center gap-3 md:gap-6 lg:gap-12">
+          <MobilniMeni oznakaMenija={zaglavlje.oznakaMenija} dugmeMenija={zaglavlje.dugmeMenija}>
+            <AktivnaSekcija idSekcija={kljuceviSekcija.map((kljuc) => sekcije[kljuc].id)}>
+              <ul className="flex flex-col md:flex-row md:items-center md:gap-x-5 lg:gap-x-10">
+                {kljuceviMenija.map((kljuc) => (
+                  <li key={kljuc}>
+                    <a
+                      href={`#${sekcije[kljuc].id}`}
+                      className={stavkaSekcije}
+                    >
+                      {zaglavlje.meni[kljuc]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </AktivnaSekcija>
+          </MobilniMeni>
+          <div className="order-first flex md:order-none">
+            <PrekidacJezika verzija={drugaVerzija(jezik)} trenutni={sadrzaj.nazivJezika.oznaka} />
+          </div>
+        </div>
       </div>
     </ZaglavljeSkrol>
   );
