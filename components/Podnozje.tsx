@@ -104,11 +104,7 @@ export function Podnozje({ sadrzaj }: { sadrzaj: Sadrzaj }) {
               <li className="flex min-h-11 items-center text-cream/80">{domen}</li>
               <li className="flex min-h-11 items-center gap-3 text-cream/80">
                 <span>{podnozje.jezik}:</span>
-                <PrekidacJezika
-                  verzija={drugaVerzija(jezik)}
-                  trenutni={sadrzaj.nazivJezika.oznaka}
-                  className={`${fokus} text-cream/60 transition-colors hover:text-accent`}
-                />
+                <PrekidacJezika verzija={drugaVerzija(jezik)} trenutni={sadrzaj.nazivJezika.oznaka} />
               </li>
             </ul>
           </div>
